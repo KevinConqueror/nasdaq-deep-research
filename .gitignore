@@ -1,0 +1,31 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Build / temp
+dist/
+build/
+tmp/
+temp/
+*.log
+
+# Local environment
+.env
+.env.*
+
+# Local Codex artifacts
+.codex/

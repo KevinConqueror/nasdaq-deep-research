@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nasdaq Deep Research"
+  short_description: "Structured premarket Nasdaq direction research"
+  default_prompt: "Use $nasdaq-deep-research to assess whether Nasdaq is more likely to close up or down today, estimate the likely move range, and explain the key drivers, risks, and confidence."
+
+policy:
+  allow_implicit_invocation: true
