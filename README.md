@@ -21,7 +21,6 @@ Unlike generic Q&A, this skill runs a fixed research workflow. It is meant to im
 
 - [What This Skill Does](#what-this-skill-does)
 - [Core Output Logic](#core-output-logic)
-- [Suggested Repository Description](#suggested-repository-description)
 - [When To Use It](#when-to-use-it)
 - [When Not To Use It](#when-not-to-use-it)
 - [Research Priorities](#research-priorities)
@@ -29,7 +28,6 @@ Unlike generic Q&A, this skill runs a fixed research workflow. It is meant to im
 - [Repository Structure](#repository-structure)
 - [Install](#install)
 - [Example Prompt](#example-prompt)
-- [GitHub Cover Suggestion](#github-cover-suggestion)
 - [Design Principles](#design-principles)
 - [Confidence Interpretation](#confidence-interpretation)
 - [Extending Beyond Nasdaq](#extending-beyond-nasdaq)
@@ -60,16 +58,6 @@ Example:
 - Out-of-range scenario: if oil spikes further and rates rise, Nasdaq may close near `-0.8%`
 
 This prevents the skill from hiding tail risk while also preventing it from weakening the main thesis just to keep the base range narrow.
-
-## Suggested Repository Description
-
-Recommended GitHub repository description:
-
-`A Codex Skill for structured same-day Nasdaq premarket research with base-case range, confidence, invalidation, and tail-risk framing.`
-
-Shorter alternative:
-
-`Structured same-day Nasdaq premarket research as a reusable Codex Skill.`
 
 ## When To Use It
 
@@ -181,18 +169,6 @@ If you maintain your skills through GitHub, publish this repository and install 
 ```text
 Use $nasdaq-deep-research. It is 2:30 a.m. New York time on March 12, 2026. Deeply research whether Nasdaq is more likely to close up or down today, estimate the most likely close range, and explain the main drivers, risks, and invalidation conditions.
 ```
-
-## GitHub Cover Suggestion
-
-See [github-cover-guide.md](./docs/github-cover-guide.md) for a suggested repository social preview / hero image direction.
-
-Short version:
-
-- canvas: `1280 x 640`
-- title: `nasdaq-deep-research`
-- subtitle: `Structured premarket direction research for the Nasdaq`
-- visual motif: Nasdaq-style chart line, futures glow, Treasury curve, macro calendar grid
-- tone: restrained, institutional, high-signal
 
 ## Design Principles
 

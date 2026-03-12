@@ -21,7 +21,6 @@
 
 - [这个 Skill 做什么](#这个-skill-做什么)
 - [核心区间口径](#核心区间口径)
-- [推荐仓库 Description](#推荐仓库-description)
 - [什么时候适合用](#什么时候适合用)
 - [什么时候不适合用](#什么时候不适合用)
 - [研究优先级](#研究优先级)
@@ -29,7 +28,6 @@
 - [仓库结构](#仓库结构)
 - [安装方式](#安装方式)
 - [示例 Prompt](#示例-prompt)
-- [GitHub 封面图建议](#github-封面图建议)
 - [设计原则](#设计原则)
 - [如何理解置信度](#如何理解置信度)
 - [如何扩展到其他指数](#如何扩展到其他指数)
@@ -63,16 +61,6 @@
 
 - 不把尾部风险藏掉
 - 也不为了满足窄区间要求，强行把原本偏空或偏多的观点“洗弱”
-
-## 推荐仓库 Description
-
-推荐 GitHub 仓库 Description：
-
-`A Codex Skill for structured same-day Nasdaq premarket research with base-case range, confidence, invalidation, and tail-risk framing.`
-
-更短版本：
-
-`Structured same-day Nasdaq premarket research as a reusable Codex Skill.`
 
 ## 什么时候适合用
 
@@ -184,18 +172,6 @@ cp -R ./nasdaq-deep-research "$HOME/.codex/skills/nasdaq-deep-research"
 ```text
 Use $nasdaq-deep-research. 现在是纽约时间 2026 年 3 月 12 日凌晨 2:30，请深度研究今天纳指更可能收涨还是收跌，给出最可能的收盘区间，并解释核心驱动、风险和失效条件。
 ```
-
-## GitHub 封面图建议
-
-请参考 [github-cover-guide.md](./docs/github-cover-guide.md)。
-
-简版建议：
-
-- 尺寸：`1280 x 640`
-- 主标题：`nasdaq-deep-research`
-- 副标题：`纳斯达克盘前结构化方向研究`
-- 视觉元素：纳指风格折线、期货发光轨迹、美债收益率曲线、宏观日历网格
-- 整体气质：克制、机构化、高信息密度
 
 ## 设计原则
 
