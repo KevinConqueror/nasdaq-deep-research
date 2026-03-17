@@ -1,4 +1,4 @@
-﻿# nasdaq-deep-research
+# nasdaq-deep-research
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Codex Skill](https://img.shields.io/badge/Codex-Skill-blue)](./nasdaq-deep-research/SKILL.md)
@@ -9,105 +9,101 @@
 
 ![nasdaq-deep-research banner](./assets/repo-banner.svg)
 
-`nasdaq-deep-research` 是一个开源的 Codex Skill，用于做**纳斯达克当日盘前方向深度研究**。
+`nasdaq-deep-research` 是一个开源 Codex Skill，用于做**纳斯达克当日盘前方向深度研究**。
 
-它适合这样的请求：
+它适合这样的任务：
 
-> 现在是纽约时间凌晨 2:30。请充分搜索宏观、利率、期货、科技权重股、半导体、财报、政策、地缘和风险偏好信息，判断今天纳指更可能收涨还是收跌，给出最可能的收盘区间，并解释原因。
+> 现在是纽约时间凌晨 2:30。请广泛搜索宏观、利率、期货、市场内部结构、期权与仓位流、科技巨头、半导体、财报、政策、地缘政治和风险情绪，判断纳指今天更可能收涨还是收跌，给出最可能的收盘区间，并解释原因。
 
-它不是普通搜索问答，而是一套固定研究工作流，目标是提升每日盘前判断的质量、一致性和可复核性，而不是保证预测正确，更不是自动交易。
+它不是普通搜索问答，而是一套固定研究流程，目标是提升每日盘前判断的质量、一致性和可复核性，而不是保证预测正确，更不是自动交易。
+
+当前版本已经升级为更完整的研究闭环：
+
+- 每次新预测前先做 `pre-forecast check`
+- 根据当天市场类型做 `adaptive weighting`
+- 显式检查 `market internals` 与 `options / flow`
+- 区分更影响开盘的信号和更影响收盘的信号
+- 收盘后执行 `post-close review`
+- 将复盘结果沉淀到 `forecast improvement log`
 
 ## 目录
 
 - [这个 Skill 做什么](#这个-skill-做什么)
 - [核心区间口径](#核心区间口径)
+- [研究模型](#研究模型)
+- [学习闭环](#学习闭环)
 - [什么时候适合用](#什么时候适合用)
 - [什么时候不适合用](#什么时候不适合用)
-- [研究优先级](#研究优先级)
-- [输出结构](#输出结构)
 - [仓库结构](#仓库结构)
-- [安装方式](#安装方式)
-- [示例 Prompt](#示例-prompt)
+- [安装](#安装)
+- [示例提示词](#示例提示词)
 - [设计原则](#设计原则)
-- [如何理解置信度](#如何理解置信度)
-- [如何扩展到其他指数](#如何扩展到其他指数)
+- [置信度解释](#置信度解释)
+- [向其他指数扩展](#向其他指数扩展)
 - [免责声明](#免责声明)
 - [许可证](#许可证)
 
 ## 这个 Skill 做什么
 
 - 将预测窗口固定为**今天美股常规交易时段收盘**
-- 优先研究真正影响“当天纳指走势”的变量
+- 优先研究真正影响当天纳指收盘的变量
 - 强制区分 `Facts`、`Inferences`、`Uncertainties`
-- 输出**主情景收盘区间**，而不是单点猜测
-- 强制输出 `Confidence`、`Key drivers`、`Invalidation conditions`、`Out-of-range scenario`
-- 在保持基础区间紧凑的同时，不削弱原本的方向判断
+- 输出主情景收盘区间，而不是单点猜测
+- 强制给出 `Confidence`、`Key drivers`、`Invalidation conditions`、`Out-of-range scenario` 和对立情景
+- 区分更偏 `open drivers` 的信号和更偏 `close drivers` 的信号
+- 在需要时纳入市场广度、权重集中度、领导股确认度、期权与流向扭曲
+- 支持结构化复盘和流程修正规则，让错误能反哺下一次预测
 
 ## 核心区间口径
 
-本仓库采用一套明确的区间表达规则：
+这个仓库采用的是一套明确的区间定义：
 
-- `Estimated close move range` 表示**最可能出现的收盘范围**
-- 它是**主情景区间**，不是所有可能结果的全集
+- `Estimated close move range` 表示**最可能出现的收盘区间**
+- 它是主情景区间，不是所有可能结果的全集
 - 默认情况下，这个主情景区间的宽度**不超过 0.5 个百分点**
-- 如果完整研究判断显示同方向还有更大的尾部延伸，则放入 `Out-of-range scenario`
+- 如果完整市场判断暗示还有更大的同方向延伸或反转尾部，应写进 `Out-of-range scenario`
 
-例如：
+## 研究模型
 
-- 主情景：`-0.5% 到 -0.2%`
-- 超范围情景：如果油价继续大涨、利率继续上行，纳指可能收在 `-0.8%` 附近
+当前流程围绕以下因子组展开：
 
-这样做的目的是：
+- `Rates / Fed expectations / Treasury yields`
+- `Nasdaq or related futures / overnight tone`
+- `Mega-cap tech and semis premarket action`
+- `Macro surprise / economic calendar risk`
+- `Market internals / breadth / leadership structure`
+- `Options / positioning / flow pressure`
+- `Earnings / guidance / analyst actions`
+- `Volatility / risk sentiment proxies`
+- `Policy / regulation / geopolitics`
 
-- 不把尾部风险藏掉
-- 也不为了满足窄区间要求，强行把原本偏空或偏多的观点“洗弱”
+这些因子不应该每天都使用固定权重。新版 skill 支持**动态权重**，会根据宏观事件日、科技龙头财报日、OpEx/流驱动日、广度分歧日、以及无重大催化剂的平静日做不同强调。
+
+## 学习闭环
+
+每次新预测前，流程都应该先回看近期高频错误模式、读取仍然有效的流程修正规则，并判断今天是否命中了某类已知失败场景。
+
+同时，还应固定检查 CPI、非农、FOMC、美债拍卖、OpEx、月末/季末再平衡、大型财报密集日、异常流动性等特殊交易日因素。
+
+每次收盘后，流程应记录真实结果、分类主要错误类型、判断是否可避免、回看置信度是否校准、并把复盘结论转化为具体的 `Process updates for next forecast`。
+
+复盘不能只停留在“对了/错了”，还必须解释逻辑是否扎实、哪些反证被忽略、失效条件是否覆盖到位、是否把更影响开盘的信号误当成更影响收盘的信号，以及下次流程具体要改什么。
 
 ## 什么时候适合用
 
 - 美股开盘前
-- 你希望每天得到格式一致的纳指研究简报
-- 你希望明确区分事实、推断和不确定性
-- 你希望得到结构化的方向概率判断，而不是松散评论
+- 你想要一份可重复、可比较的纳指盘前研究简报
+- 你希望严格区分事实、推断和不确定性
+- 你想要的是结构化概率判断，而不是松散市场评论
+- 你希望随着复盘持续改进预测流程，而不是只做一次性判断
 
 ## 什么时候不适合用
 
 - 自动交易
 - 个性化投资建议
 - 长期资产配置
-- 分钟级别日内执行
-- 收盘后的复盘总结
-
-## 研究优先级
-
-默认的辅助权重框架优先关注对**当天纳指收盘**最常见、最直接的驱动因素：
-
-- `Rates / Fed expectations / Treasury yields`: 25%
-- `Nasdaq or related futures / overnight tone`: 20%
-- `Mega-cap tech and semis premarket action`: 20%
-- `Macro surprise / economic calendar risk`: 15%
-- `Earnings / guidance / analyst actions`: 10%
-- `Volatility / risk sentiment proxies`: 5%
-- `Policy / regulation / geopolitics`: 5%
-
-这些权重是帮助组织证据，不是机械替代判断。
-
-## 输出结构
-
-每次报告应包含：
-
-- `Direction`
-- `Estimated close move range`
-- `Confidence`
-- `Facts`
-- `Inferences`
-- `Uncertainties`
-- `Key drivers`
-- `Invalidation conditions`
-- `Out-of-range scenario`
-- `Bull case`
-- `Bear case`
-- `Final takeaway`
-- `Disclaimer`
+- 分钟级别的盘中执行
+- 只想做收盘后回顾、而不关心流程优化的任务
 
 ## 仓库结构
 
@@ -127,91 +123,60 @@
 |   |-- agents/openai.yaml
 |   `-- references/
 |       |-- daily_report_template.md
+|       |-- example_input_output.md
+|       |-- forecast_improvement_log_template.md
+|       |-- forecast_record_schema.md
+|       |-- pre_forecast_check_template.md
+|       |-- review_record_schema.md
+|       |-- review_template.md
 |       |-- signal_scoring_framework.md
-|       |-- source_quality_policy.md
-|       `-- example_input_output.md
+|       `-- source_quality_policy.md
 `-- nasdaq-deep-research-docs/
     |-- README.md
     |-- skill_instructions.md
     |-- daily_report_template.md
+    |-- example_input_output.md
+    |-- forecast_improvement_log_template.md
+    |-- forecast_record_schema.md
+    |-- pre_forecast_check_template.md
+    |-- review_record_schema.md
+    |-- review_template.md
     |-- signal_scoring_framework.md
-    |-- source_quality_policy.md
-    `-- example_input_output.md
+    `-- source_quality_policy.md
 ```
 
-## 安装方式
+## 安装
 
-### Windows
+将 Codex 指向 [nasdaq-deep-research/SKILL.md](./nasdaq-deep-research/SKILL.md)，或把整个 skill 文件夹复制到本地 Codex skills 目录中。
 
-```powershell
-Copy-Item -Recurse -Force .\nasdaq-deep-research "$env:USERPROFILE\.codex\skills\nasdaq-deep-research"
-```
+## 示例提示词
 
-### macOS
-
-```bash
-mkdir -p "$HOME/.codex/skills"
-cp -R ./nasdaq-deep-research "$HOME/.codex/skills/nasdaq-deep-research"
-```
-
-### Linux
-
-```bash
-mkdir -p "$HOME/.codex/skills"
-cp -R ./nasdaq-deep-research "$HOME/.codex/skills/nasdaq-deep-research"
-```
-
-然后重启 Codex 以加载新 Skill。
-
-### 作为 Git 仓库安装
-
-如果你通过 GitHub 管理 Skill，可以发布此仓库，并从包含 `nasdaq-deep-research/SKILL.md` 的仓库路径安装该 Skill。
-
-## 示例 Prompt
-
-```text
-Use $nasdaq-deep-research. 现在是纽约时间 2026 年 3 月 12 日凌晨 2:30，请深度研究今天纳指更可能收涨还是收跌，给出最可能的收盘区间，并解释核心驱动、风险和失效条件。
-```
+> 现在是纽约时间早上 7:10。请广泛搜索宏观、利率、期货、市场内部结构、期权与仓位流、科技巨头、半导体、财报、政策、地缘政治和风险情绪。区分 facts、inferences 和 uncertainties。判断 Nasdaq-100 今天更可能收涨还是收跌，给出最可能的收盘区间，解释关键驱动因素，写出 invalidation conditions，并区分哪些信号主要解释开盘、哪些信号更可能持续到收盘。
 
 ## 设计原则
 
-- 研究辅助，不是自动交易
-- 稳定流程，不是临场随意评论
-- 克制表达，不是假装确定
-- 逻辑可复核，不是黑箱结论
-- 主情景紧凑区间 + 单独尾部风险说明，不是把所有可能性混成一个大区间
+- 结构化，胜过印象流
+- 概率化，胜过确定性
+- 可复盘，胜过神秘化
+- 聚焦当日收盘，胜过泛泛市场评论
+- 主情景紧凑区间 + 明确尾部风险
+- 动态权重，胜过一刀切打分
+- 流程改进，胜过一次性叙事表现
 
-## 如何理解置信度
+## 置信度解释
 
-- `High`：高优先级信号大体一致，且来源质量较高
-- `Medium`：主情景逻辑成立，但有重要变量仍然混合或不完整
-- `Low`：证据冲突明显、来源偏弱，或高度依赖未落地事件
+- `High`：多个高优先级因子同向、来源质量强，而且开盘逻辑与收盘持续逻辑一致
+- `Medium`：主情景清晰，但至少有一个重要变量仍然混杂或待确认
+- `Low`：证据明显冲突、来源质量偏弱，或存在重大未定催化剂、广度冲突、流向扭曲等因素足以主导当天走势
 
-高置信度也不等于高确定性。
+## 向其他指数扩展
 
-## 如何扩展到其他指数
-
-这个 Skill 可以扩展到其他美股指数，主要需要调整：
-
-- 目标指数与对应期货
-- 核心权重股 / 领导板块篮子
-- 各因子的权重侧重
-
-大致方向：
-
-- `S&P 500`：提高广义宏观与行业广度的重要性
-- `Russell 2000`：提高国内增长、信用环境、小盘风险偏好的重要性
+这套流程也可以扩展到其他同日指数判断任务，但当前默认因子优先级主要是按 `Nasdaq-100` 的行为特征调优的。
 
 ## 免责声明
 
-本项目仅用于研究辅助和市场解读。
-
-- 它**不是**个性化投资建议。
-- 它**不是**执行系统或自动交易系统。
-- 它**不保证**预测准确性。
-- 本项目提供的任何方向判断、区间判断或决策意见均仅供参考。
-- 对于因使用本项目而产生的任何投资收益或投资损失，项目作者与贡献者**不承担责任**。
+本仓库用于研究辅助和流程纪律建设，不构成个性化投资建议，也不保证市场方向判断正确。
 
 ## 许可证
 
-本项目采用 [MIT License](./LICENSE) 开源。
+MIT。见 [LICENSE](./LICENSE)。

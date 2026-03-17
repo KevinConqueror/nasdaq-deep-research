@@ -1,90 +1,96 @@
 ﻿# Signal Scoring Framework
 
-This framework is an **assistive scoring model**. It is meant to improve consistency, not to replace final judgment. Codex should use it to organize evidence and then make an integrated decision.
+This framework is an assistive scoring model. Use it to structure evidence, then make the final call through integrated judgment.
 
-## Core Principle
+## Baseline Default Weights
 
-The question is not "what matters in general?" The question is "what is most likely to move Nasdaq **today by the close**?"
+| Category | Baseline Weight |
+|---|---:|
+| Rates / Fed expectations / Treasury yields | 20% |
+| Nasdaq or related futures / overnight market tone | 15% |
+| Mega-cap tech and semis premarket action | 15% |
+| Macro surprise / economic calendar risk | 10% |
+| Market internals / breadth / leadership structure | 15% |
+| Options / positioning / flow pressure | 10% |
+| Earnings / guidance / analyst actions | 7.5% |
+| Volatility / risk sentiment proxies | 5% |
+| Policy / regulation / geopolitics | 2.5% |
 
-That means:
+Total baseline weight: 100%
 
-- same-day rates repricing matters more than broad macro storytelling
-- current futures tone matters more than stale overnight commentary
-- mega-cap tech and semis often matter more than generic market breadth for Nasdaq
-- a fresh, direct catalyst matters more than an old, second-hand interpretation
+## Category definitions
 
-## Default Weights
+- `Rates / Fed / Yields`: front-end and long-end Treasury moves, Fed repricing, real yields, and rate-sensitivity of growth equities
+- `Futures / Overnight Tone`: Nasdaq futures, U.S. index futures leadership, and cross-asset risk tone overnight
+- `Mega-cap Tech / Semis`: index-heavy leaders, semis leadership, and whether the strongest names are confirming each other
+- `Macro Surprise / Calendar Risk`: same-day releases, surprise magnitude, and the timing of unresolved catalysts
+- `Market Internals / Breadth / Leadership Structure`: breadth, equal-weight participation, sector dispersion, weight-concentration risk, and whether the index move is broad or narrow
+- `Options / Positioning / Flow Pressure`: options expiry effects, dealer gamma, pin risk, squeeze risk, CTA or systematic-flow sensitivity, and buyback blackout or rebalance effects when relevant
+- `Earnings / Guidance / Analysts`: earnings reactions, guidance, preannouncements, and analyst target or rating changes
+- `Volatility / Risk Proxies`: VIX-style risk proxies, credit tone, FX pressure, commodity shock spillover, and general risk appetite
+- `Policy / Geopolitics`: tariffs, export controls, regulation, legislative surprises, and geopolitical escalation
 
-| Category | Default Weight | Why it matters for same-day Nasdaq |
-|---|---:|---|
-| Rates / Fed expectations / Treasury yields | 25% | Nasdaq is highly duration-sensitive and often reacts strongly to rate repricing. |
-| Nasdaq or related futures / overnight market tone | 20% | Futures frequently summarize the market's immediate reaction before the cash open. |
-| Mega-cap tech and semis premarket action | 20% | Index concentration makes leadership in large tech and semis especially important. |
-| Macro surprise / economic calendar risk | 15% | Same-day data can quickly reshape yields, risk sentiment, and the open-to-close path. |
-| Earnings / guidance / analyst actions | 10% | Stock-specific catalysts can materially affect heavyweight constituents and sector mood. |
-| Volatility / risk sentiment proxies | 5% | VIX, credit stress, and cross-asset risk tone can confirm or challenge the base case. |
-| Policy / regulation / geopolitics | 5% | Usually secondary unless a clear same-day catalyst directly hits tech or risk appetite. |
+## Adaptive weighting rules
 
-## Step 1: Classify Each Category
+Do not keep the baseline weights static when today's setup is clearly atypical.
 
-For each category, assign:
+### Event-heavy macro day
 
-- `Signal`: `Bullish`, `Bearish`, or `Mixed`
-- `Importance`: `High`, `Medium`, or `Low`
-- `Evidence quality`: `Strong`, `Moderate`, or `Weak`
-- `Timing relevance`: `Immediate today`, `Relevant but indirect`, or `Background only`
+Examples: CPI, PPI, payrolls, FOMC, major Treasury auction, dense Fed-speaker day.
 
-## Step 2: Apply Directional Contribution Guidance
+- Raise `Rates / Fed / Yields` to 25-30%
+- Raise `Macro Surprise / Calendar Risk` to 15-20%
+- Reduce lower-relevance categories proportionally
 
-Use this matrix as a guide, not as a deterministic formula.
+### Mega-cap earnings day
 
-| Signal | Importance | Typical contribution |
-|---|---|---|
-| Bullish | High | Strongly supportive of an up-close scenario |
-| Bullish | Medium | Moderately supportive |
-| Bullish | Low | Slightly supportive |
-| Bearish | High | Strongly supportive of a down-close scenario |
-| Bearish | Medium | Moderately supportive |
-| Bearish | Low | Slightly supportive |
-| Mixed | High | Important uncertainty; reduce confidence even if direction remains clear |
-| Mixed | Medium | Secondary uncertainty |
-| Mixed | Low | Minor uncertainty |
+Examples: major reports from top Nasdaq weights or semis leaders.
 
-## Step 3: Let Codex Synthesize, Not Obey the Sheet
+- Raise `Mega-cap Tech / Semis` to 20-25%
+- Raise `Earnings / Guidance / Analysts` to 10-15%
+- Lower categories that are not the likely session driver
 
-After scoring:
+### OpEx or flow-dominated day
 
-- look for alignment among the top three weighted categories
-- check whether lower-weight categories materially challenge the base case
-- avoid letting one low-quality bullish or bearish signal overpower multiple stronger signals
-- treat the scorecard as a structured prompt to think, not as a fixed algorithm
+Examples: monthly expiration, quarterly expiration, 0DTE-heavy setup, obvious pinning behavior.
 
-## Conflict Resolution Rules
+- Raise `Options / Positioning / Flow Pressure` to 15-20%
+- Raise `Market Internals / Breadth / Leadership Structure` if tape behavior matters more than headlines
 
-When major categories conflict:
+### Breadth-divergence day
 
-1. Prioritize direct same-day market signals over broad narrative.
-2. Prioritize stronger source quality over noisier commentary.
-3. Prioritize immediate Nasdaq sensitivity over generic equity-market relevance.
-4. If conflict remains unresolved, lower confidence first and keep any larger breakout risk in a separate exception note.
+Examples: futures green but internals weak, or one-name leadership dominates the index.
 
-## Range Translation Rules
+- Raise `Market Internals / Breadth / Leadership Structure` to 20%
+- Downgrade confidence if breadth and cap-weight leadership disagree
 
-When translating the integrated view into the final compact output:
+### Quiet no-major-catalyst day
 
-- keep the default base range width at 0.5 percentage points or less
-- treat the base range as the **most likely close window**
-- do not make the base range artificially milder than the actual thesis
-- if the evidence suggests a meaningful tail extension in the same direction, preserve that in `Out-of-range scenario`
-- if the market is mixed, a modest directional lean with a compact range is appropriate
-- avoid single-point predictions
+- Raise `Futures / Overnight Tone`
+- Raise `Market Internals / Breadth / Leadership Structure`
+- Put extra emphasis on whether the expected opening tone is likely to persist into the close
 
-## What The Framework Must Not Become
+## Use
 
-Do not turn the framework into:
+For each category:
 
-- a fake-precision numerical model
-- a hidden black-box formula
-- an excuse to ignore contradictory evidence
-- a substitute for clear facts / inferences / uncertainties labeling
-- a formatting rule that weakens the true market view
+- classify `Bullish`, `Bearish`, or `Mixed`
+- assign `High`, `Medium`, or `Low` importance
+- note whether the signal is likely an `Open driver`, a `Close driver`, or `Both`
+- consider evidence quality and timing relevance
+- note what could reverse the read
+
+## Synthesis rules
+
+- prioritize same-day rates, futures, market internals, and mega-cap tech leadership
+- do not let a single heavy-weight category dominate if it lacks market confirmation
+- treat `Mixed` in a high-weight category as a confidence reducer
+- if breadth conflicts with futures or a single-stock-led tape, downgrade confidence and mention concentration risk explicitly
+- if options structure suggests pinning or squeeze behavior, do not over-extrapolate a clean macro narrative
+- separate `gap-open logic` from `close-persistence logic`
+- do not let one weak signal overrule several stronger, fresher signals
+- if major categories conflict, lower confidence before widening the base move range
+- keep the base move range width at 0.5 percentage points or less in normal use
+- translate the final compact range as the most likely close window, not as the whole distribution
+- preserve larger same-direction or reversal tails in `Out-of-range scenario`
+- never let the scorecard replace explicit facts / inferences / uncertainties

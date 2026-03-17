@@ -10,6 +10,7 @@ Make the repository look:
 - structured rather than hype-driven
 - modern but restrained
 - suitable for an open-source workflow tool, not a trading signal scam page
+- more like a disciplined market-research system than a generic index dashboard
 
 ## Recommended Canvas
 
@@ -26,18 +27,19 @@ Top-left:
 Center-left:
 
 - subtitle: `Structured premarket direction research for the Nasdaq`
-- supporting line: `Facts. Inferences. Uncertainties. Base case. Tail risk.`
+- supporting line: `Rates. Breadth. Flows. Base case. Tail risk. Review loop.`
 
 Right side visual cluster:
 
 - stylized Nasdaq-like line chart
 - subtle Treasury yield curve trace
 - macro calendar grid
-- faint futures glow or price ladder motif
+- breadth heatmap or participation strip
+- faint options ladder or flow panel motif
 
 Bottom strip:
 
-- key terms: `Rates`, `Futures`, `Mega-cap Tech`, `Macro`, `Risk`
+- key terms: `Rates`, `Internals`, `Flows`, `Mega-cap Tech`, `Macro`
 
 ## Visual Style
 
@@ -65,7 +67,7 @@ Subtitle:
 
 Supporting line:
 
-`Most-likely close range, confidence, invalidation, and tail-risk scenarios`
+`Adaptive weighting, close-range framing, invalidation, and post-close review`
 
 ## What To Avoid
 

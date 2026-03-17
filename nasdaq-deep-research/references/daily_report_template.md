@@ -10,10 +10,18 @@ Use the following fixed template for each report. Default output language: Chine
 - Forecast window: Today's U.S. regular trading session close
 - Target index: {target_index}
 
-## Executive View
-- Direction: {Up / Down / Mixed but leaning Up / Mixed but leaning Down}
-- Estimated close move range: {Base-case window; keep width <= 0.5 percentage points}
+## Top-line Conclusion
+- Direction: {Up / Down}
+- Predicted close move range: {Base-case window; keep width <= 0.5 percentage points}
 - Confidence: {High / Medium / Low}
+
+## Pre-Forecast Check
+- Review status: {Cold start / Completed with history}
+- Known failure pattern match today: {Yes / No / Partly}
+- Special-day regime: {Macro event / OpEx-flow day / Mega-cap earnings day / Quiet session / Other}
+- Active process updates constraining today's call:
+  - {rule 1}
+  - {rule 2}
 
 ## Facts
 - {Confirmed fact 1}
@@ -31,20 +39,50 @@ Use the following fixed template for each report. Default output language: Chine
 - {Uncertainty 3}
 
 ## Signal Scorecard
-| Category | Signal | Importance | Weight | Notes |
-|---|---|---:|---:|---|
-| Rates / Fed / Yields | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 25% | {Short note} |
-| Futures / Overnight Tone | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 20% | {Short note} |
-| Mega-cap Tech / Semis | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 20% | {Short note} |
-| Macro Surprise / Calendar Risk | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 15% | {Short note} |
-| Earnings / Guidance / Analysts | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 10% | {Short note} |
-| Volatility / Risk Proxies | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 5% | {Short note} |
-| Policy / Geopolitics | {Bullish/Bearish/Mixed} | {High/Medium/Low} | 5% | {Short note} |
+| Category | Signal | Importance | Weight | Driver Type | Notes |
+|---|---|---:|---:|---|---|
+| Rates / Fed / Yields | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Futures / Overnight Tone | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Mega-cap Tech / Semis | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Macro Surprise / Calendar Risk | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Market Internals / Breadth / Leadership | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Options / Positioning / Flow Pressure | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Earnings / Guidance / Analysts | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Volatility / Risk Proxies | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+| Policy / Geopolitics | {Bullish/Bearish/Mixed} | {High/Medium/Low} | {Adaptive %} | {Open/Close/Both} | {Short note} |
+
+## Market Internals Check
+- Index concentration read: {Broad / Narrow / Mixed}
+- Breadth read: {Supportive / Weak / Divergent}
+- Leadership confirmation: {Mega-cap leadership confirmed / Semis diverging / Defensive rotation / Other}
+- Notes: {1-3 lines}
+
+## Options And Flow Check
+- Gamma / pin / squeeze read: {Supportive / Restrictive / Distorting / Unclear}
+- OpEx / 0DTE / dealer-positioning relevance: {High / Medium / Low}
+- Rebalance / blackout / systematic-flow relevance: {High / Medium / Low}
+- Notes: {1-3 lines}
+
+## Open-Versus-Close Read
+- Signals mainly explaining the likely open:
+  - {item 1}
+  - {item 2}
+- Signals more likely to persist into the close:
+  - {item 1}
+  - {item 2}
+- Gap-and-fade risk: {Low / Medium / High}
+- Gap-and-go risk: {Low / Medium / High}
 
 ## Key Drivers
 - {Driver 1}
 - {Driver 2}
 - {Driver 3}
+
+## Reasoning Trace
+- Preliminary thesis: {Initial working view}
+- Dominant factors: {Factor 1, Factor 2, Factor 3}
+- Ignored or underweighted counterevidence: {Short list}
+- Thesis break point: {What ultimately made the call lean up or down}
 
 ## Base Case
 - {Most likely explanation for the expected close direction and range}
